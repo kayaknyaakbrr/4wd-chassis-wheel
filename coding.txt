@@ -1,0 +1,121 @@
+
+#define ENA 5
+#define ENB 6
+
+#define IN1 7
+#define IN2 8
+#define IN3 9
+#define IN4 10
+
+#define TRIG 11
+#define ECHO 12
+
+int kecepatan = 180;
+int batasJarak = 15;
+
+void setup() {
+  pinMode(ENA, OUTPUT);
+  pinMode(ENB, OUTPUT);
+
+  pinMode(IN1, OUTPUT);
+  pinMode(IN2, OUTPUT);
+  pinMode(IN3, OUTPUT);
+  pinMode(IN4, OUTPUT);
+
+  pinMode(TRIG, OUTPUT);
+  pinMode(ECHO, INPUT);
+
+  Serial.begin(9600);
+}
+
+void loop() {
+
+  long durasi;
+  int jarak;
+
+  digitalWrite(TRIG, LOW);
+  delayMicroseconds(2);
+  digitalWrite(TRIG, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(TRIG, LOW);
+
+  durasi = pulseIn(ECHO, HIGH, 30000);
+
+  if (durasi == 0) {
+    jarak = 999;
+  } else {
+    jarak = durasi * 0.034 / 2;
+  }
+
+  Serial.print("Jarak: ");
+  Serial.println(jarak);
+
+  if (jarak > batasJarak) {
+
+    maju();
+
+  } else {
+
+    mundur();
+    delay(700);
+
+    berhenti();
+    delay(200);
+
+    kiri();
+    delay(600);
+
+    berhenti();
+    delay(200);
+
+  }
+}
+
+// ======================
+// GERAKAN AKBAR 4WD
+// ======================
+
+void maju() {
+  analogWrite(ENA, kecepatan);
+  analogWrite(ENB, kecepatan);
+
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
+}
+
+void mundur() {
+  analogWrite(ENA, kecepatan);
+  analogWrite(ENB, kecepatan);
+
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
+}
+
+void kiri() {
+  analogWrite(ENA, kecepatan);
+  analogWrite(ENB, kecepatan);
+
+  digitalWrite(IN1, LOW);
+  digitalWrite(IN2, HIGH);
+  digitalWrite(IN3, HIGH);
+  digitalWrite(IN4, LOW);
+}
+
+void kanan() {
+  analogWrite(ENA, kecepatan);
+  analogWrite(ENB, kecepatan);
+
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+  digitalWrite(IN3, LOW);
+  digitalWrite(IN4, HIGH);
+}
+
+void berhenti() {
+  analogWrite(ENA, 0);
+  analogWrite(ENB, 0);
+}
